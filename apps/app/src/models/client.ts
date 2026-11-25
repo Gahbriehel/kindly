@@ -59,6 +59,23 @@ export interface IClientGroup {
   updatedAt?: string;
 }
 
+export type BirthdayEmailStatus =
+  | "PENDING"
+  | "QUEUED"
+  | "PROCESSING"
+  | "RETRYING"
+  | "SENT"
+  | "FAILED"
+  | "CANCELLED";
+
+export interface IBirthdayEmail {
+  status: BirthdayEmailStatus;
+  sentAt: string | null;
+  queuedAt: string;
+  /** The birthday year the email was for. */
+  year: number;
+}
+
 export interface IClient {
   id: string;
   fullName: string;
@@ -72,6 +89,8 @@ export interface IClient {
   updatedAt: string;
   events?: IClientEvent[];
   groups?: IClientGroup[];
+  /** Absent on older backends; null when never queued. */
+  birthdayEmail?: IBirthdayEmail | null;
 }
 
 export interface IClientResponse extends IBaseResponse {

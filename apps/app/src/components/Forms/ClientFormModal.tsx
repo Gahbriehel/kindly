@@ -18,6 +18,7 @@ import {
   type RegisterOptions,
 } from "react-hook-form";
 import { FiChevronDown, FiMail, FiPlus, FiX } from "react-icons/fi";
+import Link from "next/link";
 import { clsx } from "clsx";
 import { SidebarModal } from "@/src/components/UI/SidebarModal";
 import { BaseButton } from "@/src/components/UI/Buttons";
@@ -33,6 +34,7 @@ import {
 import { CategoryDrawer } from "@/src/components/Forms/CategoryDrawer";
 import { usePermissions } from "@/src/hooks/usePermissions";
 import { useCategoriesQuery } from "@/src/hooks/useCategoryQuery";
+import { useNotificationSettingsQuery } from "@/src/hooks/useNotificationSettingsQuery";
 import { useAddClient, useUpdateClient } from "@/src/hooks/useClientQuery";
 import { useUnsavedChangesGuard } from "@/src/hooks/useUnsavedChangesGuard";
 import { customToast } from "@/src/helpers/customToast";
@@ -158,6 +160,40 @@ function ControlledInput({
   );
 }
 
+function BirthdayEmailNote({
+  hasBirthDate,
+  hasEmail,
+  enabled,
+}: {
+  hasBirthDate: boolean;
+  hasEmail: boolean;
+  enabled?: boolean;
+}): JSX.Element | null {
+  if (enabled === undefined) return null;
+  const cls = "-mt-4 text-xs text-gray-500 dark:text-slate-400";
+  if (!enabled) {
+    return (
+      <p className={cls}>
+        Birthday emails are off.{" "}
+        <Link
+          href="/profile?tab=notifications"
+          className="font-semibold text-theme-primary hover:underline"
+        >
+          Change this setting
+        </Link>
+      </p>
+    );
+  }
+  if (!hasBirthDate) return null;
+  return (
+    <p className={cls}>
+      {hasEmail
+        ? "We'll email them on their birthday."
+        : "No email on file, so no birthday email will be sent."}
+    </p>
+  );
+}
+
 interface Props {
   close: () => void;
   /** When provided the modal edits this client, otherwise it creates one. */
@@ -218,9 +254,12 @@ export function ClientFormModal({
   // Name and date must be supplied together as soon as any event field is used.
   const hasEventInput =
     !!eventName.trim() || !!eventDate || !!eventCategory.value._id;
-  const anyBirthDate = useWatch({ control, name: "persons" }).some(
-    (p) => p.birthDate,
-  );
+  const watchedPersons = useWatch({ control, name: "persons" });
+  const watchedBirthDate = useWatch({ control, name: "birthDate" });
+  const anyBirthDate = watchedPersons.some((p) => p.birthDate);
+  const { data: notificationData } = useNotificationSettingsQuery();
+  const birthdayEmailsEnabled =
+    notificationData?.settings?.birthdayEmailsEnabled;
 
   const { data: categoriesData, isLoading: loadingCategories } =
     useCategoriesQuery();
@@ -408,6 +447,13 @@ export function ClientFormModal({
                   type="date"
                 />
               )}
+              {!isEdit && (
+                <BirthdayEmailNote
+                  hasBirthDate={!!watchedPersons[index]?.birthDate}
+                  hasEmail={!!watchedPersons[index]?.email?.trim()}
+                  enabled={birthdayEmailsEnabled}
+                />
+              )}
             </div>
           ))}
 
@@ -443,6 +489,11 @@ export function ClientFormModal({
                 id="client-birth-date"
                 label="Birth Date"
                 type="date"
+              />
+              <BirthdayEmailNote
+                hasBirthDate={!!watchedBirthDate}
+                hasEmail={!!watchedPersons[0]?.email?.trim()}
+                enabled={birthdayEmailsEnabled}
               />
             </>
           )}

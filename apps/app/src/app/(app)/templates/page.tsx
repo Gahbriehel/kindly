@@ -1,6 +1,7 @@
 "use client";
 
-import { JSX, ReactNode, useState } from "react";
+import { JSX, ReactNode, Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { BaseButton } from "@/src/components/UI/Buttons";
 import { Table } from "@/src/components/UI/Table";
 import {
@@ -24,9 +25,18 @@ import { TemplateForm } from "@/src/components/Forms/TemplateForm";
 import { usePermissions } from "@/src/hooks/usePermissions";
 import { ConfirmActionModal } from "@/src/components/Modals/ConfirmActionModal";
 import { customToast } from "@/src/helpers/customToast";
+import { findBirthdayTemplate } from "@/src/helpers/birthdayEmail";
 import { SendClientMessageModal } from "@/src/components/Modals/SendClientMessageModal";
 
 export default function TemplatesPage(): JSX.Element {
+  return (
+    <Suspense>
+      <TemplatesPageContent />
+    </Suspense>
+  );
+}
+
+function TemplatesPageContent(): JSX.Element {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(6);
@@ -41,6 +51,24 @@ export default function TemplatesPage(): JSX.Element {
   const [deletingTemplateId, setDeletingTemplateId] = useState<string | null>(
     null,
   );
+
+  const [birthdayPreset, setBirthdayPreset] = useState(false);
+  const router = useRouter();
+  const openBirthday = useSearchParams().get("birthday") === "1";
+  const { data: allTemplates, isSuccess: allLoaded } = useTemplatesQuery({
+    limit: 100,
+  });
+  const birthdayTemplate = findBirthdayTemplate(allTemplates?.data);
+
+  const openBirthdayTemplate = () => {
+    setEditingTemplate(birthdayTemplate);
+    setBirthdayPreset(!birthdayTemplate);
+    setIsSidebarOpen(true);
+  };
+
+  // Deep link from Profile > Notifications opens the form without an effect.
+  const [deepLinkDone, setDeepLinkDone] = useState(false);
+  const deepLinkOpen = openBirthday && allLoaded && !deepLinkDone;
 
   const { data, isLoading, error, refetch, isFetching } = useTemplatesQuery({
     page: currentPage,
@@ -221,6 +249,26 @@ export default function TemplatesPage(): JSX.Element {
               ? ` · ${totalTemplatesCount} total message template${totalTemplatesCount === 1 ? "" : "s"}`
               : ""}
           </p>
+          <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
+            Birthday emails are sent automatically. Edit your Birthday template
+            to change the message.{" "}
+            <button
+              type="button"
+              onClick={openBirthdayTemplate}
+              disabled={
+                !allLoaded ||
+                !!reasonFor(
+                  birthdayTemplate ? "TEMPLATE_UPDATE" : "TEMPLATE_CREATE",
+                )
+              }
+              title={reasonFor(
+                birthdayTemplate ? "TEMPLATE_UPDATE" : "TEMPLATE_CREATE",
+              )}
+              className="cursor-pointer font-semibold text-theme-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Birthday template
+            </button>
+          </p>
         </div>
 
         <BaseButton
@@ -233,6 +281,7 @@ export default function TemplatesPage(): JSX.Element {
           className="h-11 px-5 rounded-2xl text-sm font-medium transition-all shadow-xs"
           onClick={() => {
             setEditingTemplate(null);
+            setBirthdayPreset(false);
             setIsSidebarOpen(true);
           }}
           disabled={isLoading}
@@ -272,12 +321,18 @@ export default function TemplatesPage(): JSX.Element {
 
       {/* Template Form Sidebar Modal */}
       <TemplateForm
-        isOpen={isSidebarOpen}
+        isOpen={isSidebarOpen || deepLinkOpen}
         onClose={() => {
+          if (deepLinkOpen) {
+            setDeepLinkDone(true);
+            router.replace("/templates");
+          }
           setIsSidebarOpen(false);
           setEditingTemplate(null);
+          setBirthdayPreset(false);
         }}
-        editingTemplate={editingTemplate}
+        editingTemplate={deepLinkOpen ? birthdayTemplate : editingTemplate}
+        birthdayPreset={deepLinkOpen ? !birthdayTemplate : birthdayPreset}
       />
 
       {/* Delete Confirmation Modal */}

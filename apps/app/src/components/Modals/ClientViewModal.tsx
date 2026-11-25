@@ -24,6 +24,11 @@ import { isMissingInvoiceSetup } from "@/src/components/Invoices/invoiceBusiness
 import { useAppSelector } from "@/src/hooks/useAppSelector";
 import { useInvoiceSettingsQuery } from "@/src/hooks/useInvoiceQuery";
 import { usePermissions } from "@/src/hooks/usePermissions";
+import { useNotificationSettingsQuery } from "@/src/hooks/useNotificationSettingsQuery";
+import {
+  BIRTHDAY_EMAIL_LABELS,
+  getBirthdayEmailState,
+} from "@/src/helpers/birthdayEmail";
 import { getInitials } from "@/src/helpers/stringHelpers";
 import { formatDate } from "@/src/helpers/formatDate";
 import type { IUserData } from "@/src/models/auth";
@@ -90,6 +95,16 @@ export function ClientViewModal({
   const company = (user as IUserData | null)?.company;
   const { can, reasonFor } = usePermissions();
   const { data: settingsData } = useInvoiceSettingsQuery();
+  const { data: notificationData } = useNotificationSettingsQuery();
+  const birthdayEmailsEnabled =
+    notificationData?.settings?.birthdayEmailsEnabled;
+  const birthdayState = client
+    ? getBirthdayEmailState({
+        enabled: birthdayEmailsEnabled,
+        email: client.email,
+        birthdayEmail: client.birthdayEmail,
+      })
+    : null;
   const birthday = client?.birthDate ? nextOccurrence(client.birthDate) : null;
   const daysAway = birthday?.diff(dayjs().startOf("day"), "day") ?? 0;
   const tags = [
@@ -189,6 +204,21 @@ export function ClientViewModal({
                 <span className="mt-1 flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-400">
                   <FiClock className="size-3.5" /> {daysLabel(daysAway)}
                 </span>
+                {birthdayState && (
+                  <span
+                    className={`mt-1 flex items-center gap-1.5 text-xs ${
+                      birthdayState === "FAILED"
+                        ? "text-red-600 dark:text-red-400"
+                        : "text-indigo-600 dark:text-indigo-400"
+                    }`}
+                  >
+                    <FiMail className="size-3.5" />
+                    {BIRTHDAY_EMAIL_LABELS[birthdayState]}
+                    {birthdayState === "SENT" &&
+                      client.birthdayEmail?.sentAt &&
+                      ` · ${formatDate({ date: client.birthdayEmail.sentAt, showTime: false, utc: false })}`}
+                  </span>
+                )}
               </div>
             )}
 

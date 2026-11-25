@@ -1,7 +1,7 @@
 "use client";
 
 import { JSX, useEffect } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, useWatch } from "react-hook-form";
 import { clsx } from "clsx";
 import { BaseButton } from "@/src/components/UI/Buttons";
 import { Input } from "@/src/components/FormElements/Input";
@@ -16,6 +16,7 @@ import {
 import { useCategoriesQuery } from "@/src/hooks/useCategoryQuery";
 import { ITemplate, ITemplatePayload } from "@/src/models/template";
 import { customToast } from "@/src/helpers/customToast";
+import { BIRTHDAY_TEMPLATE_PRESET } from "@/src/helpers/birthdayEmail";
 
 interface TemplateFormValues {
   title: string;
@@ -28,12 +29,15 @@ interface TemplateFormProps {
   isOpen: boolean;
   onClose: () => void;
   editingTemplate: ITemplate | null;
+  /** Prefill a new template with the Birthday preset. */
+  birthdayPreset?: boolean;
 }
 
 export function TemplateForm({
   isOpen,
   onClose,
   editingTemplate,
+  birthdayPreset = false,
 }: TemplateFormProps): JSX.Element {
   const { data: catData } = useCategoriesQuery();
   const categories = catData?.data ?? [];
@@ -65,14 +69,25 @@ export function TemplateForm({
         message: editingTemplate.message,
       });
     } else {
+      const birthdayCategory = birthdayPreset
+        ? categories.find((c) => c.name.toLowerCase() === "birthday")
+        : undefined;
       reset({
-        title: "",
+        title: birthdayPreset ? BIRTHDAY_TEMPLATE_PRESET.title : "",
         type: { value: { _id: "EMAIL" }, label: "EMAIL" },
-        categoryId: "",
-        message: "",
+        categoryId: birthdayCategory?.id ?? "",
+        message: birthdayPreset ? BIRTHDAY_TEMPLATE_PRESET.message : "",
       });
     }
-  }, [editingTemplate, reset, isOpen]);
+    // categories is intentionally read once per open, not on every refetch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editingTemplate, reset, isOpen, birthdayPreset, catData]);
+
+  const selectedCategoryId = useWatch({ control, name: "categoryId" });
+  const selectedType = useWatch({ control, name: "type" });
+  const isBirthdayCategory =
+    categories.find((c) => c.id === selectedCategoryId)?.name.toLowerCase() ===
+    "birthday";
 
   const addMutation = useAddTemplate({
     onSuccess: () => {
@@ -206,6 +221,18 @@ export function TemplateForm({
                 <span className="text-xs text-red-500 font-medium block">
                   {fieldState.error.message}
                 </span>
+              )}
+              {isBirthdayCategory && (
+                <p className="text-xs text-gray-500 dark:text-slate-400">
+                  This message is sent automatically on clients&apos; birthdays.
+                  Use {"{{firstName}}"} or {"{{fullName}}"} for the
+                  client&apos;s name.
+                </p>
+              )}
+              {isBirthdayCategory && selectedType?.value?._id !== "EMAIL" && (
+                <p className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                  Only email templates are sent automatically.
+                </p>
               )}
             </div>
           )}
