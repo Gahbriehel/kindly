@@ -13,6 +13,7 @@ import {
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import authSlice from "./slices/auth";
 import subscriptionUiSlice from "./slices/subscription";
+import onboardingSlice from "./slices/onboarding";
 import createWebStorage from "redux-persist/lib/storage/createWebStorage";
 
 const createNoopStorage = () => {
@@ -37,6 +38,7 @@ const storage =
 const rootReducer = combineReducers({
   auth: authSlice,
   subscriptionUi: subscriptionUiSlice,
+  onboarding: onboardingSlice,
 });
 
 // The access token lives in memory only. Strip it on write, and on read so a

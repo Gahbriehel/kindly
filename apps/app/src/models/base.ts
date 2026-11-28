@@ -1,9 +1,17 @@
+/** Structured error fields. Match on `code`, never on `message`. */
+export interface IErrorMeta {
+  code?: string;
+  email?: string;
+  retryAfterSeconds?: number;
+}
+
 export interface IBaseResponse {
   success?: boolean;
   status?: string;
   statusCode: number;
   message: string;
   errors?: string[];
+  meta?: IErrorMeta;
   timestamp: string;
   path: string;
 }

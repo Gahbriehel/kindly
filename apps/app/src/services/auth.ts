@@ -5,6 +5,10 @@ import type {
   ISignUpPayload,
   ISignUpResponse,
   IRefreshResponse,
+  IVerifyEmailPayload,
+  IVerifyEmailResponse,
+  IResendVerificationPayload,
+  IResendVerificationResponse,
   IUpdatePasswordPayload,
   IResetPasswordPayload,
   IUpdateProfilePayload,
@@ -21,6 +25,22 @@ export async function login(payload: ILoginPayload) {
 
 export async function signup(payload: ISignUpPayload) {
   const response = await axios.post<ISignUpResponse>(`/auth/register`, payload);
+  return response.data;
+}
+
+export async function verifyEmail(payload: IVerifyEmailPayload) {
+  const response = await axios.post<IVerifyEmailResponse>(
+    `/auth/verify-email`,
+    payload,
+  );
+  return response.data;
+}
+
+export async function resendVerification(payload: IResendVerificationPayload) {
+  const response = await axios.post<IResendVerificationResponse>(
+    `/auth/resend-verification`,
+    payload,
+  );
   return response.data;
 }
 

@@ -29,10 +29,31 @@ export interface ISignUpPayload {
   estimatedClientCount: number;
 }
 
+/** Sign-up issues no session: the owner must confirm the emailed code first. */
 export interface ISignUpResponse extends IBaseResponse {
   data: {
-    accessToken: string;
-    user: IUserData;
+    email: string;
+    expiresInSeconds: number;
+    resendAfterSeconds: number;
+  };
+}
+
+export interface IVerifyEmailPayload {
+  email: string;
+  code: string;
+}
+
+/** Same payload as login. */
+export type IVerifyEmailResponse = ILoginResponse;
+
+export interface IResendVerificationPayload {
+  email: string;
+}
+
+export interface IResendVerificationResponse extends IBaseResponse {
+  data: {
+    expiresInSeconds: number;
+    resendAfterSeconds: number;
   };
 }
 
@@ -49,6 +70,7 @@ export interface IUserData {
   lastName: string;
   phoneNumber: string | null;
   avatarUrl: string | null;
+  emailVerified?: boolean;
   role?: UserRole;
   companyId: string;
   company: ICompanyData;

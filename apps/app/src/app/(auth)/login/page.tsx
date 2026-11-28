@@ -10,6 +10,8 @@ import { useLoginMutation } from "@/src/hooks/useAuthQuery";
 import { useAppSelector } from "@/src/hooks/useAppSelector";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { ILoginPayload } from "../../../models/auth";
+import { VerifyEmailModal } from "../../../components/Modals/VerifyEmailModal";
+import { getUnverifiedEmail } from "../../../helpers/verification";
 
 interface Inputs {
   email: string;
@@ -20,6 +22,8 @@ interface Inputs {
 export default function Login() {
   const loginMutation = useLoginMutation();
   const { user } = useAppSelector((state) => state.auth);
+  // Set when login finds an unverified account; a fresh code is already sent.
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState<"password" | "text">(
     "password",
   );
@@ -55,96 +59,111 @@ export default function Login() {
         password: data.password,
       };
 
-      loginMutation.mutate(payload, {});
+      loginMutation.mutate(payload, {
+        onError: (error) => {
+          const email = getUnverifiedEmail(error);
+          if (email) setUnverifiedEmail(email);
+        },
+      });
     } catch (error) {
       throw error;
     }
   }
 
   return (
-    <AuthLayout
-      title="Welcome back"
-      subtext="Sign in to manage your clients and events"
-      handleSubmit={handleSubmit}
-      onSubmit={onSubmit}
-      loading={loginMutation.isPending}
-      backButton
-      footer={
-        <p className="text-gray-500 dark:text-slate-400 text-sm">
-          Don&apos;t have an account?{" "}
+    <>
+      <AuthLayout
+        title="Welcome back"
+        subtext="Sign in to manage your clients and events"
+        handleSubmit={handleSubmit}
+        onSubmit={onSubmit}
+        loading={loginMutation.isPending}
+        backButton
+        footer={
+          <p className="text-gray-500 dark:text-slate-400 text-sm">
+            Don&apos;t have an account?{" "}
+            <Link
+              href="/sign-up"
+              className="font-semibold text-theme-primary hover:underline"
+            >
+              Create an account
+            </Link>
+          </p>
+        }
+      >
+        <Controller
+          name="email"
+          control={control}
+          render={({ field, fieldState }) => (
+            <Input
+              {...field}
+              label="Email Address"
+              placeholder="Enter mail address"
+              type="email"
+              error={fieldState.error?.message}
+              required
+            />
+          )}
+        />
+
+        <Controller
+          name="password"
+          control={control}
+          render={({ field }) => (
+            <Input
+              {...field}
+              label="Password"
+              type={showPassword}
+              error={errors.password?.message}
+              hidePassword={() => {
+                setShowPassword("password");
+              }}
+              showPassword={() => {
+                setShowPassword("text");
+              }}
+              password
+              required
+            />
+          )}
+        />
+
+        <div className="flex items-center justify-between text-sm">
+          <label className="flex items-center gap-2 cursor-pointer font-medium text-gray-700">
+            <Controller
+              name="rememberMe"
+              control={control}
+              render={({ field }) => {
+                const { value, onChange, ...rest } = field;
+                return (
+                  <input
+                    type="checkbox"
+                    checked={!!value}
+                    onChange={(e) => onChange(e.target.checked)}
+                    className="w-4 h-4 rounded border-gray-300 text-theme-primary focus:ring-theme-primary"
+                    {...rest}
+                  />
+                );
+              }}
+            />
+            Remember me
+          </label>
+
           <Link
-            href="/sign-up"
-            className="font-semibold text-theme-primary hover:underline"
+            href="/forgot-password"
+            className="text-gray-500 dark:text-slate-400 hover:text-theme-primary font-medium hover:underline text-xs sm:text-sm transition-colors"
           >
-            Create an account
+            Forgot your password?
           </Link>
-        </p>
-      }
-    >
-      <Controller
-        name="email"
-        control={control}
-        render={({ field, fieldState }) => (
-          <Input
-            {...field}
-            label="Email Address"
-            placeholder="Enter mail address"
-            type="email"
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        </div>
+      </AuthLayout>
+
+      <VerifyEmailModal
+        display={!!unverifiedEmail}
+        email={unverifiedEmail ?? ""}
+        onClose={() => setUnverifiedEmail(null)}
+        onChangeEmail={() => setUnverifiedEmail(null)}
+        changeEmailLabel="Back to sign in"
       />
-
-      <Controller
-        name="password"
-        control={control}
-        render={({ field }) => (
-          <Input
-            {...field}
-            label="Password"
-            type={showPassword}
-            error={errors.password?.message}
-            hidePassword={() => {
-              setShowPassword("password");
-            }}
-            showPassword={() => {
-              setShowPassword("text");
-            }}
-            password
-            required
-          />
-        )}
-      />
-
-      <div className="flex items-center justify-between text-sm">
-        <label className="flex items-center gap-2 cursor-pointer font-medium text-gray-700">
-          <Controller
-            name="rememberMe"
-            control={control}
-            render={({ field }) => {
-              const { value, onChange, ...rest } = field;
-              return (
-                <input
-                  type="checkbox"
-                  checked={!!value}
-                  onChange={(e) => onChange(e.target.checked)}
-                  className="w-4 h-4 rounded border-gray-300 text-theme-primary focus:ring-theme-primary"
-                  {...rest}
-                />
-              );
-            }}
-          />
-          Remember me
-        </label>
-
-        <Link
-          href="/forgot-password"
-          className="text-gray-500 dark:text-slate-400 hover:text-theme-primary font-medium hover:underline text-xs sm:text-sm transition-colors"
-        >
-          Forgot your password?
-        </Link>
-      </div>
-    </AuthLayout>
+    </>
   );
 }

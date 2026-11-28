@@ -1,5 +1,6 @@
 import type { AxiosError } from "axios";
 import { customToast } from "./customToast";
+import { EMAIL_NOT_VERIFIED } from "./verification";
 
 export const INVALID_TOKEN_MESSAGES = [
   "Invalid or expired token. Please login again.",
@@ -50,6 +51,8 @@ export function toastUnhandledError(
   // The interceptor shows the expired-subscription modal for these instead.
   const code = (response.data as { meta?: { code?: string } })?.meta?.code;
   if (response.status === 403 && code === "SUBSCRIPTION_EXPIRED") return;
+  // Login opens the verification modal for these instead.
+  if (response.status === 403 && code === EMAIL_NOT_VERIFIED) return;
 
   if (hasDetail && !isSilenced(message, response.status)) return;
   if (INVALID_TOKEN_MESSAGES.includes(message)) return;

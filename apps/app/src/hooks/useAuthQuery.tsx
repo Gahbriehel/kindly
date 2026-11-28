@@ -6,12 +6,22 @@ import {
   login,
   logout,
   signup,
+  verifyEmail,
+  resendVerification,
   updateIndividualProfile,
   updateCompanyProfile,
 } from "@/src/services/auth";
-import { IUserData } from "@/src/models/auth";
+import type {
+  IResendVerificationPayload,
+  IResendVerificationResponse,
+  IUserData,
+  IVerifyEmailPayload,
+  IVerifyEmailResponse,
+} from "@/src/models/auth";
+import type { IBaseResponse } from "@/src/models/base";
 import { useAppDispatch } from "@/src/hooks/useAppDispatch";
 import { setUser, setToken, logOut } from "@/src/store/slices/auth";
+import { openWelcome } from "@/src/store/slices/onboarding";
 import { customToast } from "@/src/helpers/customToast";
 import { toastUnhandledError } from "@/src/helpers/axiosErrorToast";
 import { useRouter } from "next/navigation";
@@ -32,26 +42,48 @@ export function useLoginMutation() {
       customToast.success(response.message);
       router.push("/dashboard");
     },
-    onError: (error: AxiosError<{ message: string }>) =>
+    onError: (error: AxiosError<IBaseResponse>) =>
       toastUnhandledError(error, "Login failed"),
   });
 }
 
+// Sign-up issues no session. The caller opens the verification modal from
+// the response, and a successful verify (below) is what signs the user in.
 export function useSignupMutation() {
-  const router = useRouter();
-  const dispatch = useAppDispatch();
   return useMutation({
     mutationFn: signup,
+    onError: (error: AxiosError<{ message: string }>) =>
+      toastUnhandledError(error, "Signup failed"),
+  });
+}
+
+// Callers show failures inline, and the axios interceptor skips its toast
+// for these endpoints.
+export function useVerifyEmailMutation() {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  return useMutation<
+    IVerifyEmailResponse,
+    AxiosError<IBaseResponse>,
+    IVerifyEmailPayload
+  >({
+    mutationFn: verifyEmail,
     onSuccess: (response) => {
       const { accessToken, user } = response.data;
       dispatch(setToken(accessToken));
       dispatch(setUser(user));
-      customToast.success(response.message);
+      dispatch(openWelcome());
       router.push("/dashboard");
     },
-    onError: (error: AxiosError<{ message: string }>) =>
-      toastUnhandledError(error, "Signup failed"),
   });
+}
+
+export function useResendVerificationMutation() {
+  return useMutation<
+    IResendVerificationResponse,
+    AxiosError<IBaseResponse>,
+    IResendVerificationPayload
+  >({ mutationFn: resendVerification });
 }
 
 export function useForgotPasswordMutation() {

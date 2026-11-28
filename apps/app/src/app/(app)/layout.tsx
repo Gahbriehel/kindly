@@ -11,6 +11,7 @@ import { TopNav } from "../../components/UI/TopNav";
 import { ConfirmActionModal } from "@/src/components/Modals/ConfirmActionModal";
 import { LimitWarningModal } from "@/src/components/Modals/LimitWarningModal";
 import { WhatsappPendingPrompt } from "@/src/components/Modals/WhatsappPendingPrompt";
+import { WelcomeModal } from "@/src/components/Modals/WelcomeModal";
 import { SubscriptionBanner } from "@/src/components/UI/SubscriptionBanner";
 import { MobileNav } from "../../components/UI/MobileNav";
 import { queryClient } from "@/src/utils/Providers";
@@ -112,6 +113,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
         <LimitWarningModal />
         <WhatsappPendingPrompt />
+        <WelcomeModal />
       </div>
     </>
   );

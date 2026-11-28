@@ -15,6 +15,7 @@ import {
 } from "../../../models/locations";
 import { CLIENT_COUNT_OPTIONS } from "../../../models/business";
 import { useSignupMutation } from "../../../hooks/useAuthQuery";
+import { VerifyEmailModal } from "../../../components/Modals/VerifyEmailModal";
 import {
   useCountriesQuery,
   useIndustriesQuery,
@@ -44,6 +45,11 @@ export default function RegisterPage() {
   const industriesQuery = useIndustriesQuery();
 
   const [step, setStep] = useState<1 | 2>(1);
+  // Set once sign-up succeeds; the owner has no session until they verify.
+  const [pendingVerification, setPendingVerification] = useState<{
+    email: string;
+    cooldown: number;
+  } | null>(null);
   const [showPassword, setShowPassword] = useState<"password" | "text">(
     "password",
   );
@@ -191,7 +197,13 @@ export default function RegisterPage() {
           estimatedClientCount: clientCount,
         };
 
-        signupMutation.mutate(payload);
+        signupMutation.mutate(payload, {
+          onSuccess: (response) =>
+            setPendingVerification({
+              email: response.data.email,
+              cooldown: response.data.resendAfterSeconds,
+            }),
+        });
       }
     }
   };
@@ -272,49 +284,167 @@ export default function RegisterPage() {
   );
 
   return (
-    <AuthLayout
-      title="Create your account"
-      subtext="Start managing your clients and events"
-      headerContent={stepperHeader}
-      onFormSubmit={handleNextStep}
-      loading={signupMutation.isPending}
-      backButton
-      backHref="/"
-      onBack={step === 2 ? handleBack : undefined}
-      submitButtonText={step === 1 ? "Continue" : "Finish setup"}
-      submitButtonIcon={<RiArrowRightLine className="h-5 w-5" />}
-      footer={
-        <p className="text-gray-500 dark:text-slate-400 text-sm">
-          Already have an account?{" "}
-          <Link
-            href="/login"
-            className="font-semibold text-theme-primary hover:underline"
-          >
-            Log in
-          </Link>
-        </p>
-      }
-    >
-      <AnimatePresence mode="wait" initial={false}>
-        {step === 1 ? (
-          <motion.div
-            key="step-1"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.25 }}
-            className="space-y-4"
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <>
+      <AuthLayout
+        title="Create your account"
+        subtext="Start managing your clients and events"
+        headerContent={stepperHeader}
+        onFormSubmit={handleNextStep}
+        loading={signupMutation.isPending}
+        backButton
+        backHref="/"
+        onBack={step === 2 ? handleBack : undefined}
+        submitButtonText={step === 1 ? "Continue" : "Finish setup"}
+        submitButtonIcon={<RiArrowRightLine className="h-5 w-5" />}
+        footer={
+          <p className="text-gray-500 dark:text-slate-400 text-sm">
+            Already have an account?{" "}
+            <Link
+              href="/login"
+              className="font-semibold text-theme-primary hover:underline"
+            >
+              Log in
+            </Link>
+          </p>
+        }
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          {step === 1 ? (
+            <motion.div
+              key="step-1"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.25 }}
+              className="space-y-4"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Controller
+                  name="firstName"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <Input
+                      {...field}
+                      label="First Name"
+                      required
+                      placeholder="John"
+                      type="text"
+                      error={fieldState.error?.message}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="lastName"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <Input
+                      {...field}
+                      label="Last Name"
+                      required
+                      placeholder="Doe"
+                      type="text"
+                      error={fieldState.error?.message}
+                    />
+                  )}
+                />
+              </div>
+
               <Controller
-                name="firstName"
+                name="email"
                 control={control}
                 render={({ field, fieldState }) => (
                   <Input
                     {...field}
-                    label="First Name"
+                    label="Email"
                     required
-                    placeholder="John"
+                    placeholder="johndoe@gmail.com"
+                    type="email"
+                    error={fieldState.error?.message}
+                  />
+                )}
+              />
+
+              <Controller
+                name="password"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    label="Password"
+                    required
+                    placeholder="At least 8 characters"
+                    type={showPassword}
+                    error={errors.password?.message}
+                    hidePassword={() => {
+                      setShowPassword("password");
+                    }}
+                    showPassword={() => {
+                      setShowPassword("text");
+                    }}
+                    password
+                  />
+                )}
+              />
+
+              <div className="pt-1">
+                <Controller
+                  name="agreeToTerms"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <div className="space-y-1">
+                      <label className="flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm text-gray-600 dark:text-slate-400">
+                        <input
+                          type="checkbox"
+                          checked={!!field.value}
+                          onChange={(e) => field.onChange(e.target.checked)}
+                          className="h-4 w-4 rounded border-gray-300 text-theme-primary focus:ring-theme-primary"
+                        />
+                        <span>
+                          I agree to the{" "}
+                          <Link
+                            href="/terms-of-service"
+                            className="font-bold text-gray-800 dark:text-slate-200 hover:underline"
+                          >
+                            terms
+                          </Link>{" "}
+                          and{" "}
+                          <Link
+                            href="#"
+                            className="font-bold text-gray-800 dark:text-slate-200 hover:underline"
+                          >
+                            Privacy Policy
+                          </Link>
+                        </span>
+                      </label>
+                      {fieldState.error?.message && (
+                        <p className="text-xs text-red-500 font-medium">
+                          {fieldState.error.message}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                />
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="step-2"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              transition={{ duration: 0.25 }}
+              className="space-y-4"
+            >
+              <Controller
+                name="businessName"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Input
+                    {...field}
+                    label="Business name"
+                    required
+                    placeholder="Kindly Studio"
                     type="text"
                     error={fieldState.error?.message}
                   />
@@ -322,197 +452,94 @@ export default function RegisterPage() {
               />
 
               <Controller
-                name="lastName"
+                name="address"
                 control={control}
                 render={({ field, fieldState }) => (
                   <Input
                     {...field}
-                    label="Last Name"
+                    label="Address"
                     required
-                    placeholder="Doe"
+                    placeholder="No 1, adegbola street"
                     type="text"
                     error={fieldState.error?.message}
                   />
                 )}
               />
-            </div>
 
-            <Controller
-              name="email"
-              control={control}
-              render={({ field, fieldState }) => (
-                <Input
-                  {...field}
-                  label="Email"
-                  required
-                  placeholder="johndoe@gmail.com"
-                  type="email"
-                  error={fieldState.error?.message}
-                />
-              )}
-            />
-
-            <Controller
-              name="password"
-              control={control}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  label="Password"
-                  required
-                  placeholder="At least 8 characters"
-                  type={showPassword}
-                  error={errors.password?.message}
-                  hidePassword={() => {
-                    setShowPassword("password");
-                  }}
-                  showPassword={() => {
-                    setShowPassword("text");
-                  }}
-                  password
-                />
-              )}
-            />
-
-            <div className="pt-1">
               <Controller
-                name="agreeToTerms"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <div className="space-y-1">
-                    <label className="flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm text-gray-600 dark:text-slate-400">
-                      <input
-                        type="checkbox"
-                        checked={!!field.value}
-                        onChange={(e) => field.onChange(e.target.checked)}
-                        className="h-4 w-4 rounded border-gray-300 text-theme-primary focus:ring-theme-primary"
-                      />
-                      <span>
-                        I agree to the{" "}
-                        <Link
-                          href="/terms-of-service"
-                          className="font-bold text-gray-800 dark:text-slate-200 hover:underline"
-                        >
-                          terms
-                        </Link>{" "}
-                        and{" "}
-                        <Link
-                          href="#"
-                          className="font-bold text-gray-800 dark:text-slate-200 hover:underline"
-                        >
-                          Privacy Policy
-                        </Link>
-                      </span>
-                    </label>
-                    {fieldState.error?.message && (
-                      <p className="text-xs text-red-500 font-medium">
-                        {fieldState.error.message}
-                      </p>
-                    )}
-                  </div>
-                )}
-              />
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="step-2"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 20 }}
-            transition={{ duration: 0.25 }}
-            className="space-y-4"
-          >
-            <Controller
-              name="businessName"
-              control={control}
-              render={({ field, fieldState }) => (
-                <Input
-                  {...field}
-                  label="Business name"
-                  required
-                  placeholder="Kindly Studio"
-                  type="text"
-                  error={fieldState.error?.message}
-                />
-              )}
-            />
-
-            <Controller
-              name="address"
-              control={control}
-              render={({ field, fieldState }) => (
-                <Input
-                  {...field}
-                  label="Address"
-                  required
-                  placeholder="No 1, adegbola street"
-                  type="text"
-                  error={fieldState.error?.message}
-                />
-              )}
-            />
-
-            <Controller
-              name="country"
-              control={control}
-              render={({ field, fieldState }) => (
-                <Select
-                  value={field.value}
-                  onChange={field.onChange}
-                  label="Country"
-                  required
-                  placeholder="Search country"
-                  options={countryOptions}
-                  loading={countriesQuery.isLoading}
-                  validationError={fieldState.error?.message}
-                />
-              )}
-            />
-
-            {/* Reminder Callout Banner */}
-            <div className="rounded-xl bg-[#EEF0FD] dark:bg-slate-800/90 px-4 py-3 text-xs sm:text-sm text-[#3D4785] dark:text-indigo-200 font-medium">
-              Reminders are sent in your time zone, so milestones never arrive
-              late.
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Controller
-                name="industry"
+                name="country"
                 control={control}
                 render={({ field, fieldState }) => (
                   <Select
                     value={field.value}
                     onChange={field.onChange}
-                    label="Industry"
+                    label="Country"
                     required
-                    placeholder="Select industry"
-                    options={industryOptions}
-                    loading={industriesQuery.isLoading}
+                    placeholder="Search country"
+                    options={countryOptions}
+                    loading={countriesQuery.isLoading}
                     validationError={fieldState.error?.message}
                   />
                 )}
               />
 
-              <Controller
-                name="estimatedClientCount"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <Select
-                    value={field.value}
-                    onChange={field.onChange}
-                    label="How many clients?"
-                    required
-                    placeholder="Select clients"
-                    options={clientCountOptions}
-                    validationError={fieldState.error?.message}
-                  />
-                )}
-              />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </AuthLayout>
+              {/* Reminder Callout Banner */}
+              <div className="rounded-xl bg-[#EEF0FD] dark:bg-slate-800/90 px-4 py-3 text-xs sm:text-sm text-[#3D4785] dark:text-indigo-200 font-medium">
+                Reminders are sent in your time zone, so milestones never arrive
+                late.
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Controller
+                  name="industry"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <Select
+                      value={field.value}
+                      onChange={field.onChange}
+                      label="Industry"
+                      required
+                      placeholder="Select industry"
+                      options={industryOptions}
+                      loading={industriesQuery.isLoading}
+                      validationError={fieldState.error?.message}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="estimatedClientCount"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <Select
+                      value={field.value}
+                      onChange={field.onChange}
+                      label="How many clients?"
+                      required
+                      placeholder="Select clients"
+                      options={clientCountOptions}
+                      validationError={fieldState.error?.message}
+                    />
+                  )}
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </AuthLayout>
+
+      <VerifyEmailModal
+        display={!!pendingVerification}
+        email={pendingVerification?.email ?? ""}
+        initialCooldown={pendingVerification?.cooldown}
+        submitLabel="Verify & create account"
+        onClose={() => setPendingVerification(null)}
+        // A wrong email means a mistake in step 1; the entered values are kept.
+        onChangeEmail={() => {
+          setPendingVerification(null);
+          setStep(1);
+        }}
+      />
+    </>
   );
 }

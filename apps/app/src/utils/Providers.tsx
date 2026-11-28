@@ -12,6 +12,7 @@ import { persistor, store } from "../store";
 import { Toaster } from "react-hot-toast";
 import { SUBSCRIPTION_CURRENT_KEY } from "../hooks/useSubscriptionQuery";
 import { axiosErrorToast } from "../helpers/axiosErrorToast";
+import { EMAIL_NOT_VERIFIED } from "../helpers/verification";
 import {
   type ReactNode,
   type JSX,
@@ -34,7 +35,12 @@ const AUTH_PATHS = [
   "/auth/forgot-password",
   "/auth/reset-password",
   "/auth/invites/accept",
+  "/auth/verify-email",
+  "/auth/resend-verification",
 ];
+
+// The verification modal shows these errors inline, so no toast on top.
+const VERIFICATION_PATHS = ["/auth/verify-email", "/auth/resend-verification"];
 
 interface Props {
   children: ReactNode;
@@ -160,6 +166,18 @@ export function AxiosProvider({ children }: Props): JSX.Element {
             queryKey: SUBSCRIPTION_CURRENT_KEY,
           });
           dispatch(openExpiredModal());
+          return Promise.reject(error);
+        }
+
+        // The login 403 opens the verification modal, and the modal reports
+        // its own failures inline, so a toast would only repeat it.
+        const isVerificationRequest = VERIFICATION_PATHS.some((p) =>
+          originalRequest?.url?.includes(p),
+        );
+        if (
+          isVerificationRequest ||
+          (error.response?.status === 403 && errorCode === EMAIL_NOT_VERIFIED)
+        ) {
           return Promise.reject(error);
         }
 
