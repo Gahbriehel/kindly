@@ -120,6 +120,12 @@ export function StatsCard({
   return (
     <motion.div
       variants={cardVariants}
+      // Explicit, not inherited from the container: in dev, StrictMode's
+      // double mount breaks the parent-to-child cascade and leaves the cards
+      // stuck hidden (opacity 0, shifted down 20px, which also makes the
+      // container scroll vertically).
+      initial="hidden"
+      animate="visible"
       onClick={onClick}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
