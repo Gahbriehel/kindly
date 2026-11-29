@@ -524,6 +524,7 @@ export default function ClientsPage(): JSX.Element {
           </p>
         </div>
         <BaseButton
+          data-tour="clients-add"
           disabledReason={reasonFor("CLIENT_CREATE")}
           type="button"
           onClick={openAdd}
@@ -537,6 +538,7 @@ export default function ClientsPage(): JSX.Element {
 
       {/* Table Container */}
       <Table
+        tour="clients-table"
         data={clients}
         columns={columns}
         loading={isLoading}

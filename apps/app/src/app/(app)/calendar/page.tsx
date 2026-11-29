@@ -147,7 +147,10 @@ function CalendarContent({
   return (
     <div className="flex flex-1 flex-col gap-4 lg:gap-6">
       <div className="grid flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6">
-        <section className="flex min-w-0 flex-col rounded-2xl border border-gray-100 bg-white p-4 dark:border-slate-800 dark:bg-theme-surface md:p-6">
+        <section
+          data-tour="calendar-grid"
+          className="flex min-w-0 flex-col rounded-2xl border border-gray-100 bg-white p-4 dark:border-slate-800 dark:bg-theme-surface md:p-6"
+        >
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-1">
               <button
@@ -180,6 +183,7 @@ function CalendarContent({
               )}
             </div>
             <BaseButton
+              data-tour="calendar-add"
               color="primary"
               disabledReason={reasonFor("EVENT_CREATE")}
               icon={<FiPlus className="size-4" />}

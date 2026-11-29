@@ -1,6 +1,7 @@
 import { IBaseResponse } from "./base";
 import { Permission } from "./permission";
 import type { IInviteStaffPayload } from "./staff";
+import type { ITutorialProgress } from "./tour";
 
 export type UserRole = "OWNER" | "STAFF";
 
@@ -86,6 +87,9 @@ export interface IUserData {
   hasStaff: boolean;
   client_limit: IClientLimit;
   subscription?: ISubscriptionStatus;
+  /** Tours auto-start only when true; false for accounts that predate tours. */
+  tutorialAutoStart?: boolean;
+  tutorialProgress?: ITutorialProgress;
 }
 
 export type SubscriptionStatus = "ACTIVE" | "EXPIRED";

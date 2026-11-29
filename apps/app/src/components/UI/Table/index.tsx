@@ -17,6 +17,8 @@ import { NotAvailable } from "../NotAvailable";
 import { FiList, FiGrid, FiFilter, FiRefreshCw } from "react-icons/fi";
 
 interface Props<T> {
+  /** Tags the table and its search box for the guided tours (`data-tour`). */
+  tour?: string;
   data: T[];
   columns: Array<ColumnDef<T>>;
   title?: string;
@@ -58,6 +60,7 @@ const MIN_CARD_WIDTH = 280;
 const GRID_GAP = 24;
 
 export function Table<T>({
+  tour,
   data,
   columns,
   title,
@@ -155,7 +158,7 @@ export function Table<T>({
   });
 
   return (
-    <div ref={rootRef} className="flex w-full flex-col gap-5">
+    <div ref={rootRef} data-tour={tour} className="flex w-full flex-col gap-5">
       {/* Title block if present (above the toolbar) */}
       {title && (
         <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-slate-100 font-geist">
@@ -166,7 +169,10 @@ export function Table<T>({
       {/* Toolbar Section */}
       <div className="flex flex-col items-center justify-between gap-3 sm:flex-row w-full">
         {/* Search input (left-aligned) */}
-        <div className="flex flex-1 w-full sm:max-w-md">
+        <div
+          data-tour={tour ? `${tour}-search` : undefined}
+          className="flex flex-1 w-full sm:max-w-md"
+        >
           {onSearchChange && (
             <SearchInput
               value={searchTerm}

@@ -474,6 +474,7 @@ export default function InvoicesPage(): JSX.Element {
           </p>
         </div>
         <BaseButton
+          data-tour="invoices-new"
           disabledReason={reasonFor("INVOICE_CREATE")}
           type="button"
           onClick={handleNewInvoiceClick}
@@ -614,6 +615,7 @@ export default function InvoicesPage(): JSX.Element {
 
       {/* Table Container */}
       <Table
+        tour="invoices-table"
         data={invoices}
         columns={columns}
         loading={isLoading}

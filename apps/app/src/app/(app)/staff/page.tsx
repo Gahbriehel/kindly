@@ -305,6 +305,7 @@ export default function StaffPage(): JSX.Element | null {
           </p>
         </div>
         <BaseButton
+          data-tour="staff-invite"
           type="button"
           onClick={() => {
             setEditing({ kind: "new" });
@@ -320,6 +321,7 @@ export default function StaffPage(): JSX.Element | null {
       </div>
 
       <Table
+        tour="staff-table"
         data={paginatedData}
         columns={columns}
         loading={isLoading}

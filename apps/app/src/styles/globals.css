@@ -102,3 +102,86 @@ input[type="number"] {
 Note: On some mobile browsers, print isolation may still not work due to browser limitations.
 For best results on mobile, consider using a PDF download or a dedicated print page.
 */
+
+/* Guided tours (driver.js) */
+.driver-popover.kindly-tour {
+  max-width: 320px;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+}
+.driver-popover.kindly-tour .driver-popover-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #111827;
+}
+.driver-popover.kindly-tour .driver-popover-description {
+  margin-top: 0.4rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #4b5563;
+}
+.driver-popover.kindly-tour .driver-popover-progress-text {
+  font-size: 0.7rem;
+  color: #6b7280;
+}
+.driver-popover.kindly-tour .driver-popover-navigation-btns button {
+  border-radius: 0.65rem;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-shadow: none;
+  cursor: pointer;
+}
+.driver-popover.kindly-tour .driver-popover-next-btn,
+.driver-popover.kindly-tour .driver-popover-done-btn {
+  background: rgb(var(--color-theme-primary));
+  border-color: rgb(var(--color-theme-primary));
+  color: #ffffff;
+}
+.driver-popover.kindly-tour .driver-popover-prev-btn {
+  background: #ffffff;
+  border-color: #d1d5db;
+  color: #374151;
+}
+.dark .driver-popover.kindly-tour {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #1e293b;
+}
+.dark .driver-popover.kindly-tour .driver-popover-title {
+  color: #f1f5f9;
+}
+.dark .driver-popover.kindly-tour .driver-popover-description {
+  color: #cbd5e1;
+}
+.dark .driver-popover.kindly-tour .driver-popover-progress-text {
+  color: #94a3b8;
+}
+.dark .driver-popover.kindly-tour .driver-popover-prev-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+.dark
+  .driver-popover.kindly-tour
+  .driver-popover-arrow-side-top.driver-popover-arrow {
+  border-top-color: #0f172a;
+}
+.dark
+  .driver-popover.kindly-tour
+  .driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-bottom-color: #0f172a;
+}
+.dark
+  .driver-popover.kindly-tour
+  .driver-popover-arrow-side-left.driver-popover-arrow {
+  border-left-color: #0f172a;
+}
+.dark
+  .driver-popover.kindly-tour
+  .driver-popover-arrow-side-right.driver-popover-arrow {
+  border-right-color: #0f172a;
+}

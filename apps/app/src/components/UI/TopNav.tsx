@@ -11,9 +11,14 @@ import {
   FiChevronDown,
   FiUser,
   FiLogOut,
+  FiHelpCircle,
+  FiPlayCircle,
+  FiRefreshCw,
 } from "react-icons/fi";
 import Link from "next/link";
 import { capitalizeFirstLetter } from "@/src/helpers/capitalizeFirstLetter";
+import { useTours } from "../../hooks/useTours";
+import { canTakeTour, tourForPath } from "@/src/helpers/tours";
 
 export const TopNav = memo(function TopNav({
   onMenuClick,
@@ -27,6 +32,10 @@ export const TopNav = memo(function TopNav({
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const { mutate: logoutMutation } = useLogoutMutation();
+  const { start: startTours, restartAll } = useTours();
+  // Every page with a tour gets its own "?" to replay it.
+  const pageTour = tourForPath(pathname);
+  const canReplayPageTour = !!pageTour && canTakeTour(pageTour, user);
 
   // Avoid hydration mismatch by only rendering theme toggle after mount
   useEffect(() => {
@@ -72,6 +81,18 @@ export const TopNav = memo(function TopNav({
       </div>
 
       <div className="flex items-center gap-2 sm:gap-4">
+        {canReplayPageTour && pageTour && (
+          <button
+            type="button"
+            data-tour="help"
+            onClick={() => startTours([pageTour.id])}
+            title={`Replay the ${pageTour.label.toLowerCase()}`}
+            aria-label={`Replay the ${pageTour.label.toLowerCase()}`}
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 dark:text-slate-400 dark:hover:bg-slate-800"
+          >
+            <FiHelpCircle className="size-5" />
+          </button>
+        )}
         <button className="relative flex h-10 w-10 items-center justify-center text-gray-500 hover:bg-gray-100 rounded-full dark:text-slate-400 dark:hover:bg-slate-800 transition-colors">
           <FiBell className="size-5" />
           <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-theme-primary ring-2 ring-white dark:ring-theme-surface"></span>
@@ -80,6 +101,7 @@ export const TopNav = memo(function TopNav({
         {/* Profile Dropdown Container */}
         <div className="relative" ref={dropdownRef}>
           <button
+            data-tour="profile-menu"
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
             className="flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200 hover:bg-gray-100 dark:hover:bg-slate-800 group cursor-pointer border border-transparent bg-transparent focus:outline-none"
           >
@@ -132,6 +154,28 @@ export const TopNav = memo(function TopNav({
                   <FiUser className="size-4 shrink-0" />
                   View Profile
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsDropdownOpen(false);
+                    startTours(["topnav"]);
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-gray-600 transition-colors hover:bg-theme-primary/5 hover:text-theme-primary dark:text-slate-300 dark:hover:bg-slate-800"
+                >
+                  <FiPlayCircle className="size-4 shrink-0" />
+                  App tour
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsDropdownOpen(false);
+                    void restartAll().catch(() => undefined);
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-gray-600 transition-colors hover:bg-theme-primary/5 hover:text-theme-primary dark:text-slate-300 dark:hover:bg-slate-800"
+                >
+                  <FiRefreshCw className="size-4 shrink-0" />
+                  Restart all tutorials
+                </button>
               </div>
 
               <div className="my-1.5 border-t border-gray-100 dark:border-slate-800/80" />

@@ -14,6 +14,8 @@ import { WhatsappPendingPrompt } from "@/src/components/Modals/WhatsappPendingPr
 import { WelcomeModal } from "@/src/components/Modals/WelcomeModal";
 import { SubscriptionBanner } from "@/src/components/UI/SubscriptionBanner";
 import { MobileNav } from "../../components/UI/MobileNav";
+import { IntroTourBanner } from "@/src/components/UI/IntroTourBanner";
+import { TourProvider } from "../../hooks/useTours";
 import { queryClient } from "@/src/utils/Providers";
 import { logOut } from "@/src/store/slices/auth";
 import { useLogoutMutation } from "../../hooks/useAuthQuery";
@@ -77,7 +79,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, [redirectTo, router]);
 
   return (
-    <>
+    <TourProvider>
       <div
         id="app-layout-container"
         className="relative mx-auto flex min-h-dvh w-full max-w-[2400px] overflow-x-clip sm:h-dvh sm:overflow-clip print:hidden"
@@ -90,6 +92,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <TopNav onMenuClick={toggleMobileMenu} />
           <SubscriptionBanner />
           <main className="flex flex-1 flex-col sm:overflow-auto bg-gray-50 dark:bg-theme-canvas p-4 pb-24 sm:p-6 sm:pb-12 transition-colors duration-200">
+            {pathname === "/dashboard" && <IntroTourBanner />}
             {redirectTo ? null : children}
           </main>
         </div>
@@ -115,6 +118,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <WhatsappPendingPrompt />
         <WelcomeModal />
       </div>
-    </>
+    </TourProvider>
   );
 }

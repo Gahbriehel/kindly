@@ -96,6 +96,7 @@ export function SideNav({
   return (
     <>
       <motion.aside
+        data-tour="sidenav"
         initial={false}
         animate={{ width: collapsed ? 80 : 264 }}
         transition={{ type: "spring", bounce: 0, duration: 0.3 }}

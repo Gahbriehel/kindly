@@ -272,6 +272,7 @@ function TemplatesPageContent(): JSX.Element {
         </div>
 
         <BaseButton
+          data-tour="templates-new"
           disabledReason={reasonFor("TEMPLATE_CREATE")}
           type="button"
           text="New Template"
@@ -289,6 +290,7 @@ function TemplatesPageContent(): JSX.Element {
       </div>
 
       <Table
+        tour="templates-table"
         data={templates}
         columns={columns as Array<ColumnDef<ITemplate>>}
         loading={isLoading}

@@ -224,32 +224,34 @@ export default function DashboardPage(): JSX.Element {
   return (
     <>
       {(canViewEvents || canViewClients) && (
-        <StatsCardContainer className="mb-8">
-          {canViewEvents && (
-            <>
+        <div data-tour="dashboard-stats">
+          <StatsCardContainer className="mb-8">
+            {canViewEvents && (
+              <>
+                <StatsCard
+                  label="Events this month"
+                  value={stats?.eventsThisMonth || 0}
+                  icon={<HiOutlineUsers className="w-5 h-5" />}
+                  isLoading={isLoading}
+                />
+                <StatsCard
+                  label="Upcoming Events"
+                  value={stats?.upcomingEvents || 0}
+                  icon={<HiOutlineUsers className="w-5 h-5" />}
+                  isLoading={isLoading}
+                />
+              </>
+            )}
+            {canViewClients && (
               <StatsCard
-                label="Events this month"
-                value={stats?.eventsThisMonth || 0}
+                label="Active Clients"
+                value={stats?.activeClients || 0}
                 icon={<HiOutlineUsers className="w-5 h-5" />}
                 isLoading={isLoading}
               />
-              <StatsCard
-                label="Upcoming Events"
-                value={stats?.upcomingEvents || 0}
-                icon={<HiOutlineUsers className="w-5 h-5" />}
-                isLoading={isLoading}
-              />
-            </>
-          )}
-          {canViewClients && (
-            <StatsCard
-              label="Active Clients"
-              value={stats?.activeClients || 0}
-              icon={<HiOutlineUsers className="w-5 h-5" />}
-              isLoading={isLoading}
-            />
-          )}
-        </StatsCardContainer>
+            )}
+          </StatsCardContainer>
+        </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -257,6 +259,7 @@ export default function DashboardPage(): JSX.Element {
         {canViewEvents && (
           <div className="lg:col-span-2">
             <Table
+              tour="dashboard-events"
               title="Milestones"
               data={upcomingEvents}
               columns={milestoneColumns}
@@ -294,6 +297,7 @@ export default function DashboardPage(): JSX.Element {
 
         {/* Right Column */}
         <div
+          data-tour="dashboard-activity"
           className={`flex flex-col gap-5 ${canViewEvents ? "" : "lg:col-span-3"}`}
         >
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-slate-100 font-geist">

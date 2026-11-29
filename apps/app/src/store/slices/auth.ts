@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { IUserData, IClientLimit } from "../../models/auth";
+import type { ITutorialProgress } from "../../models/tour";
 
 interface authState {
   user: IUserData | null;
@@ -56,6 +57,12 @@ export const auth = createSlice({
         };
       }
     },
+    setTutorialProgress: (
+      state,
+      { payload }: PayloadAction<ITutorialProgress>,
+    ) => {
+      if (state.user) state.user.tutorialProgress = payload;
+    },
     updateClientLimit: (
       state,
       { payload }: PayloadAction<Partial<IClientLimit>>,
@@ -80,5 +87,6 @@ export const {
   updateSubscriptionTier,
   updateCompany,
   updateClientLimit,
+  setTutorialProgress,
 } = auth.actions;
 export default auth.reducer;

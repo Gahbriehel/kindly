@@ -43,6 +43,9 @@ const AUTH_PATHS = [
 // The verification modal shows these errors inline, so no toast on top.
 const VERIFICATION_PATHS = ["/auth/verify-email", "/auth/resend-verification"];
 
+// Saving tour progress is best-effort; a failure shouldn't interrupt anyone.
+const SILENT_PATHS = ["/auth/me/tours"];
+
 interface Props {
   children: ReactNode;
 }
@@ -179,7 +182,11 @@ export function AxiosProvider({ children }: Props): JSX.Element {
         const isInlineSignupError =
           originalRequest?.url?.includes("/auth/register") &&
           isInlineSignupCode(errorCode);
+        const isSilentRequest = SILENT_PATHS.some((p) =>
+          originalRequest?.url?.includes(p),
+        );
         if (
+          isSilentRequest ||
           isVerificationRequest ||
           isInlineSignupError ||
           (error.response?.status === 403 && errorCode === EMAIL_NOT_VERIFIED)
