@@ -3,7 +3,6 @@ import {
   type JSX,
   type ReactNode,
   forwardRef,
-  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -103,30 +102,28 @@ export const Select = forwardRef<HTMLInputElement, Props>(function Select(
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query, 300);
 
-  const [queryParams, setQueryParams] = useState<IQueryParams>({
-    page: 1,
-    limit: defaultLimit,
-    name: "",
-  });
+  // A new search starts again from page 1. Adjusting during render (rather
+  // than in an effect) means the first request already has the right page.
+  const [page, setPage] = useState(1);
+  const [pageQuery, setPageQuery] = useState(debouncedQuery);
+  if (pageQuery !== debouncedQuery) {
+    setPageQuery(debouncedQuery);
+    setPage(1);
+  }
+
+  const queryParams = useMemo<IQueryParams>(
+    () => ({ page, limit: defaultLimit, name: debouncedQuery }),
+    [page, defaultLimit, debouncedQuery],
+  );
 
   const queryResult = queryHook ? queryHook(queryParams) : null;
-
-  useEffect(() => {
-    if (queryHook) {
-      setQueryParams((prev) => ({
-        ...prev,
-        name: debouncedQuery,
-        page: 1,
-      }));
-    }
-  }, [debouncedQuery, queryHook]);
+  const queryData = queryResult?.data;
 
   const transformedOptions = useMemo(() => {
-    if (!queryHook || !queryResult?.data) return [];
+    if (!queryHook || !queryData) return [];
 
     const dataArray =
-      dataKey.split(".").reduce((obj, key) => obj?.[key], queryResult.data) ||
-      [];
+      dataKey.split(".").reduce((obj, key) => obj?.[key], queryData) || [];
 
     if (!Array.isArray(dataArray)) return [];
 
@@ -139,7 +136,7 @@ export const Select = forwardRef<HTMLInputElement, Props>(function Select(
         label: item.name || item.label || item.title || "",
       };
     });
-  }, [queryHook, queryResult?.data, dataKey, transformData]);
+  }, [queryHook, queryData, dataKey, transformData]);
 
   const availableOptions = queryHook ? transformedOptions : options;
   const filteredOptions = useMemo(() => {
@@ -272,12 +269,7 @@ export const Select = forwardRef<HTMLInputElement, Props>(function Select(
                     0
                   }
                   limit={queryParams.limit ?? defaultLimit}
-                  onPageChange={(page: number) => {
-                    setQueryParams((prev) => ({
-                      ...prev,
-                      page,
-                    }));
-                  }}
+                  onPageChange={setPage}
                 />
               )}
               {addNewOption && (

@@ -2,7 +2,6 @@ import {
   forwardRef,
   useMemo,
   useState,
-  useEffect,
   type ComponentProps,
   type ChangeEvent,
 } from "react";
@@ -86,11 +85,11 @@ export const PhoneInput = forwardRef<HTMLInputElement, Props>(
       hasPlus ? parsedCode : DEFAULT_DIAL_CODE,
     );
 
-    useEffect(() => {
-      if (hasPlus) {
-        setSelectedCode(parsedCode);
-      }
-    }, [hasPlus, parsedCode]);
+    // Follow the code typed into a "+…" value. Adjusted during render so the
+    // field never shows a stale code for a frame.
+    if (hasPlus && selectedCode !== parsedCode) {
+      setSelectedCode(parsedCode);
+    }
 
     const activeCode = hasPlus ? parsedCode : selectedCode;
 

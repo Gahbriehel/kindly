@@ -1,6 +1,13 @@
 "use client";
 
-import { memo, useEffect, useState, useRef, type JSX } from "react";
+import {
+  memo,
+  useEffect,
+  useState,
+  useRef,
+  useSyncExternalStore,
+  type JSX,
+} from "react";
 import { usePathname } from "next/navigation";
 import { navLinks } from "@/src/helpers/navLinks";
 import { useAppSelector } from "../../hooks/useAppSelector";
@@ -20,6 +27,8 @@ import { capitalizeFirstLetter } from "@/src/helpers/capitalizeFirstLetter";
 import { useTours } from "../../hooks/useTours";
 import { canTakeTour, tourForPath } from "@/src/helpers/tours";
 
+const subscribeNever = () => () => {};
+
 export const TopNav = memo(function TopNav({
   onMenuClick,
 }: {
@@ -27,7 +36,13 @@ export const TopNav = memo(function TopNav({
 }): JSX.Element {
   const pathname = usePathname();
   const { user } = useAppSelector((state) => state.auth);
-  const [mounted, setMounted] = useState(false);
+  // False on the server and during hydration, true afterwards, so the
+  // persisted user isn't rendered until the client has hydrated.
+  const mounted = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -36,11 +51,6 @@ export const TopNav = memo(function TopNav({
   // Every page with a tour gets its own "?" to replay it.
   const pageTour = tourForPath(pathname);
   const canReplayPageTour = !!pageTour && canTakeTour(pageTour, user);
-
-  // Avoid hydration mismatch by only rendering theme toggle after mount
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
