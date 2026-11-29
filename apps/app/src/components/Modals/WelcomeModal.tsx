@@ -16,6 +16,7 @@ export function WelcomeModal(): JSX.Element {
   const dispatch = useAppDispatch();
   const open = useAppSelector((state) => state.onboarding.welcomeOpen);
   const firstName = useAppSelector((state) => state.auth.user?.firstName);
+  const invitedEmail = useAppSelector((state) => state.onboarding.invitedEmail);
   const close = () => dispatch(closeWelcome());
 
   return (
@@ -37,6 +38,15 @@ export function WelcomeModal(): JSX.Element {
             Welcome to Kindly{firstName ? `, ${firstName}` : ""}. Your account
             is ready.
           </p>
+          {invitedEmail && (
+            <p className="text-sm text-gray-500 dark:text-slate-400">
+              Invitation to{" "}
+              <span className="font-semibold text-gray-700 dark:text-slate-200">
+                {invitedEmail}
+              </span>{" "}
+              queued.
+            </p>
+          )}
         </div>
         <BaseButton
           type="button"

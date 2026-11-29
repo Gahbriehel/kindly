@@ -24,6 +24,9 @@ interface Props {
   submitButtonText?: string;
   submitButtonIcon?: ReactNode;
   showSubmitButton?: boolean;
+  /** Text link under the submit button, e.g. "Skip for now". */
+  secondaryActionText?: string;
+  onSecondaryAction?: () => void;
 }
 
 export function AuthLayout({
@@ -42,6 +45,8 @@ export function AuthLayout({
   submitButtonText,
   submitButtonIcon,
   showSubmitButton = true,
+  secondaryActionText,
+  onSecondaryAction,
 }: Props): JSX.Element {
   const router = useRouter();
 
@@ -130,6 +135,16 @@ export function AuthLayout({
               loading={loading}
               disabled={loading}
             />
+            {secondaryActionText && onSecondaryAction && (
+              <button
+                type="button"
+                onClick={onSecondaryAction}
+                disabled={loading}
+                className="mt-4 block w-full text-center text-sm font-semibold text-gray-500 hover:text-gray-700 dark:text-slate-400 dark:hover:text-slate-200 disabled:opacity-50 cursor-pointer"
+              >
+                {secondaryActionText}
+              </button>
+            )}
           </div>
         )}
 

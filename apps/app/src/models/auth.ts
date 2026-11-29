@@ -1,5 +1,6 @@
 import { IBaseResponse } from "./base";
 import { Permission } from "./permission";
+import type { IInviteStaffPayload } from "./staff";
 
 export type UserRole = "OWNER" | "STAFF";
 
@@ -27,6 +28,9 @@ export interface ISignUpPayload {
   country: string;
   industry: string;
   estimatedClientCount: number;
+
+  /** Omit entirely when no teammate is being invited; never send null or {}. */
+  staffInvite?: IInviteStaffPayload;
 }
 
 /** Sign-up issues no session: the owner must confirm the emailed code first. */

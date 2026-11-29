@@ -24,6 +24,7 @@ import { setUser, setToken, logOut } from "@/src/store/slices/auth";
 import { openWelcome } from "@/src/store/slices/onboarding";
 import { customToast } from "@/src/helpers/customToast";
 import { toastUnhandledError } from "@/src/helpers/axiosErrorToast";
+import { getErrorCode, isInlineSignupCode } from "@/src/helpers/signup";
 import { useRouter } from "next/navigation";
 import { AxiosError } from "axios";
 import { useAppSelector } from "./useAppSelector";
@@ -52,8 +53,11 @@ export function useLoginMutation() {
 export function useSignupMutation() {
   return useMutation({
     mutationFn: signup,
-    onError: (error: AxiosError<{ message: string }>) =>
-      toastUnhandledError(error, "Signup failed"),
+    // The form reports staff-invite and duplicate-account errors inline.
+    onError: (error: AxiosError<IBaseResponse>) => {
+      if (isInlineSignupCode(getErrorCode(error))) return;
+      toastUnhandledError(error, "Signup failed");
+    },
   });
 }
 

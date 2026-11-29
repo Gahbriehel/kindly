@@ -13,6 +13,7 @@ import { Toaster } from "react-hot-toast";
 import { SUBSCRIPTION_CURRENT_KEY } from "../hooks/useSubscriptionQuery";
 import { axiosErrorToast } from "../helpers/axiosErrorToast";
 import { EMAIL_NOT_VERIFIED } from "../helpers/verification";
+import { isInlineSignupCode } from "../helpers/signup";
 import {
   type ReactNode,
   type JSX,
@@ -174,8 +175,13 @@ export function AxiosProvider({ children }: Props): JSX.Element {
         const isVerificationRequest = VERIFICATION_PATHS.some((p) =>
           originalRequest?.url?.includes(p),
         );
+        // The sign-up form maps these onto its own fields.
+        const isInlineSignupError =
+          originalRequest?.url?.includes("/auth/register") &&
+          isInlineSignupCode(errorCode);
         if (
           isVerificationRequest ||
+          isInlineSignupError ||
           (error.response?.status === 403 && errorCode === EMAIL_NOT_VERIFIED)
         ) {
           return Promise.reject(error);
