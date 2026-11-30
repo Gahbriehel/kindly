@@ -243,15 +243,9 @@ function TemplatesPageContent(): JSX.Element {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-sm text-gray-500 dark:text-slate-400">
-            Manage and configure message templates for automated or manual
-            triggers
-            {data
-              ? ` · ${totalTemplatesCount} total message template${totalTemplatesCount === 1 ? "" : "s"}`
-              : ""}
-          </p>
-          <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
-            Birthday emails are sent automatically. Edit your Birthday template
-            to change the message.{" "}
+            Message templates for automated or manual triggers
+            {data ? ` · ${totalTemplatesCount} total` : ""}
+            {" · "}
             <button
               type="button"
               onClick={openBirthdayTemplate}
@@ -261,12 +255,15 @@ function TemplatesPageContent(): JSX.Element {
                   birthdayTemplate ? "TEMPLATE_UPDATE" : "TEMPLATE_CREATE",
                 )
               }
-              title={reasonFor(
-                birthdayTemplate ? "TEMPLATE_UPDATE" : "TEMPLATE_CREATE",
-              )}
+              title={
+                reasonFor(
+                  birthdayTemplate ? "TEMPLATE_UPDATE" : "TEMPLATE_CREATE",
+                ) ??
+                "Birthday emails are sent automatically using this template"
+              }
               className="cursor-pointer font-semibold text-theme-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Birthday template
+              Edit birthday email
             </button>
           </p>
         </div>

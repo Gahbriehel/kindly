@@ -53,12 +53,18 @@ export function getBirthdayEmailState({
 export function findBirthdayTemplate(
   templates: ITemplate[] | undefined,
 ): ITemplate | null {
-  return (
-    templates?.find(
+  const candidates =
+    templates?.filter(
       (t) =>
         t.category?.name?.toLowerCase() === "birthday" &&
         t.type?.toUpperCase() === "EMAIL",
-    ) ?? null
+    ) ?? [];
+  // Other templates can share the Birthday category (e.g. a wedding one),
+  // so prefer the one actually titled as a birthday template.
+  return (
+    candidates.find((t) => t.title?.toLowerCase().includes("birthday")) ??
+    candidates[0] ??
+    null
   );
 }
 
