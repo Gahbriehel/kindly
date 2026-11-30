@@ -310,7 +310,7 @@ export const TOURS: Record<TourId, TourDefinition> = {
       {
         id: "staff.invite",
         target: "staff-invite",
-        title: "Invite a teammate",
+        title: "Invite a staff member",
         body: "Send an invitation and choose exactly what they're allowed to do. You can change it later.",
         side: "bottom",
       },

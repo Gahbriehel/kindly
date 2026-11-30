@@ -45,23 +45,22 @@ export function SignUpTeamStep({
           <FiUsers className="size-4" />
         </span>
         <p className="text-xs sm:text-sm text-gray-600 dark:text-slate-300">
-          Invite one teammate now. They get their own login and can be assigned
-          clients. Need more people? Once you&apos;re signed up, add as many as
-          you like from the Staff page.
+          Invite a staff member now. They get their own login. Add more anytime
+          from the Staff page.
         </p>
       </div>
 
       <div className="rounded-xl border border-gray-200 dark:border-slate-700 p-4 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
-            Teammate (optional)
+            Staff member (optional)
           </span>
           <button
             type="button"
             onClick={onClear}
             disabled={!hasInput}
-            title={hasInput ? "Clear teammate" : "Nothing to clear yet"}
-            aria-label="Clear teammate"
+            title={hasInput ? "Clear staff member" : "Nothing to clear yet"}
+            aria-label="Clear staff member"
             className="flex size-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-red-500 dark:hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-gray-400 cursor-pointer"
           >
             <FiTrash2 className="size-4" />
