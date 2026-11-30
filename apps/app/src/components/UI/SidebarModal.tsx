@@ -69,6 +69,8 @@ export const SidebarModal = ({
           />
 
           <motion.div
+            role="dialog"
+            aria-modal="true"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}

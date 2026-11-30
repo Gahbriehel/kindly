@@ -1,3 +1,4 @@
+import { emitTourEvent } from "../helpers/tours";
 import {
   keepPreviousData,
   useMutation,
@@ -65,6 +66,10 @@ export function useAddClient({
       queryClient.invalidateQueries({ queryKey: [CLIENTS_KEY] });
       queryClient.invalidateQueries({ queryKey: [TAGS_KEY] });
       queryClient.invalidateQueries({ queryKey: SUBSCRIPTION_CURRENT_KEY });
+      // A new client comes with their first event.
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["events"] });
+      emitTourEvent("client-created");
       onSuccess?.(response);
     },
   });

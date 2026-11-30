@@ -16,10 +16,14 @@ import dayjs from "dayjs";
 import { SendClientMessageModal } from "@/src/components/Modals/SendClientMessageModal";
 import { EventViewModal } from "@/src/components/Modals/EventViewModal";
 import { usePermissions } from "@/src/hooks/usePermissions";
+import { BaseButton } from "@/src/components/UI/Buttons";
+import { ClientFormModal } from "@/src/components/Forms/ClientFormModal";
+import { FiPlus } from "react-icons/fi";
 
 export default function DashboardPage(): JSX.Element {
   const { data, isLoading } = useDashboardQuery();
-  const { can } = usePermissions();
+  const { can, reasonFor } = usePermissions();
+  const [clientFormOpen, setClientFormOpen] = useState(false);
   const canViewEvents = can("EVENT_VIEW");
   const canViewClients = can("CLIENT_VIEW");
   const [selectedEventForMessage, setSelectedEventForMessage] =
@@ -221,6 +225,20 @@ export default function DashboardPage(): JSX.Element {
     [],
   );
 
+  const addClientButton = (
+    <BaseButton
+      data-tour="dashboard-add-client"
+      color="primary"
+      disabledReason={reasonFor("CLIENT_CREATE")}
+      icon={<FiPlus className="size-4" />}
+      onClick={() => setClientFormOpen(true)}
+      className="shrink-0 max-sm:size-10 max-sm:px-0"
+      aria-label="Add client"
+    >
+      <span className="hidden sm:inline">Add Client</span>
+    </BaseButton>
+  );
+
   return (
     <>
       {(canViewEvents || canViewClients) && (
@@ -291,7 +309,9 @@ export default function DashboardPage(): JSX.Element {
                   setCurrentPage(1);
                 },
               }}
-            />
+            >
+              {addClientButton}
+            </Table>
           </div>
         )}
 
@@ -300,9 +320,13 @@ export default function DashboardPage(): JSX.Element {
           data-tour="dashboard-activity"
           className={`flex flex-col gap-5 ${canViewEvents ? "" : "lg:col-span-3"}`}
         >
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-slate-100 font-geist">
-            Recent Activity
-          </h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-slate-100 font-geist">
+              Recent Activity
+            </h2>
+            {/* Normally lives in the milestones toolbar. */}
+            {!canViewEvents && addClientButton}
+          </div>
           <div className="rounded-2xl border border-gray-100 dark:border-slate-800 bg-white dark:bg-theme-surface p-6">
             {isLoading ? (
               <div className="space-y-5 animate-pulse">
@@ -357,6 +381,10 @@ export default function DashboardPage(): JSX.Element {
         close={() => setSelectedEventForView(null)}
         viewOnly
       />
+
+      {clientFormOpen && (
+        <ClientFormModal close={() => setClientFormOpen(false)} client={null} />
+      )}
     </>
   );
 }

@@ -103,7 +103,7 @@ Note: On some mobile browsers, print isolation may still not work due to browser
 For best results on mobile, consider using a PDF download or a dedicated print page.
 */
 
-/* Guided tours (driver.js) */
+/* Guided tours (driver.js). Pausing for modals is handled in useTours. */
 .driver-popover.kindly-tour {
   max-width: 320px;
   padding: 1rem 1.1rem;

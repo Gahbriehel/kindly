@@ -22,6 +22,7 @@ import {
   TOURS,
   autoStartQueue,
   hasSeenTour,
+  onTourEvent,
   resolveTourSteps,
   tourForPath,
   type TourDefinition,
@@ -50,7 +51,32 @@ const targetSelector = (target: string) => `[data-tour="${target}"]`;
 const hasTarget = (target: string) =>
   !!document.querySelector(targetSelector(target));
 // A modal (welcome, verification, limit warning…) on screen: wait it out.
-const modalOpen = () => !!document.querySelector('[role="dialog"]');
+// driver.js gives its own popover role="dialog", so that one doesn't count.
+const modalOpen = () =>
+  !!document.querySelector('[role="dialog"]:not(.driver-popover)');
+
+const TOUR_LAYERS = ".driver-overlay, .driver-popover";
+
+/**
+ * Hides the tour's overlay and popover while a modal is open, so the form the
+ * user opened is usable and a click in it can't close the tour. Driver also
+ * listens for the arrow keys and Esc, which must keep working inside inputs.
+ */
+function syncPause(instance: Driver, paused: boolean) {
+  document.querySelectorAll<HTMLElement>(TOUR_LAYERS).forEach((el) => {
+    if (paused) el.style.setProperty("display", "none", "important");
+    else el.style.removeProperty("display");
+  });
+  // driver.js blocks pointer events on everything but the highlighted element
+  // while this class is on <body>; the modal on top needs them back.
+  document.body.classList.toggle("driver-active", !paused);
+  instance.setConfig({
+    ...instance.getConfig(),
+    allowKeyboardControl: !paused,
+  });
+  // The popover was measured while hidden, so place it again on resume.
+  if (!paused) instance.refresh();
+}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const READY_POLL_MS = 250;
@@ -149,14 +175,31 @@ export function TourProvider({
     (tour: TourDefinition, steps: ReturnType<typeof resolveTourSteps>) =>
       new Promise<void>((resolve) => {
         const seen = new Set<string>();
+        let stopWaiting: (() => void) | null = null;
+        let stopPausing: () => void = () => undefined;
         const driveSteps: DriveStep[] = steps.map((step) => ({
           element: targetSelector(step.target),
           onHighlightStarted: () => {
             seen.add(step.id);
+            stopWaiting?.();
+            stopWaiting = null;
+            // Advance once the user has done what the step asked.
+            if (step.waitFor) {
+              stopWaiting = onTourEvent(step.waitFor, () => {
+                stopWaiting?.();
+                stopWaiting = null;
+                instance.moveNext();
+              });
+            }
+          },
+          onDeselected: () => {
+            stopWaiting?.();
+            stopWaiting = null;
           },
           popover: {
             title: step.title,
             description: step.body,
+            ...(step.waitFor ? { nextBtnText: "Skip for now" } : {}),
             side: step.side ?? "bottom",
             align: "start",
           },
@@ -182,12 +225,23 @@ export function TourProvider({
             instance.destroy();
           },
           onDestroyed: () => {
+            stopPausing();
+            stopWaiting?.();
+            stopWaiting = null;
             if (driverRef.current === instance) driverRef.current = null;
             resolve();
           },
         });
         driverRef.current = instance;
         instance.drive();
+        let paused = false;
+        const pauseTimer = window.setInterval(() => {
+          const open = modalOpen();
+          if (open === paused && !open) return;
+          paused = open;
+          syncPause(instance, open);
+        }, 100);
+        stopPausing = () => window.clearInterval(pauseTimer);
       }),
     [record],
   );

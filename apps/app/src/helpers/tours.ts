@@ -23,6 +23,27 @@ export type TourId =
   | "invoices"
   | "staff";
 
+export type TourEvent = "client-created";
+
+const TOUR_EVENT = "kindly:tour";
+
+/** Tells a running tour that the user did what a `waitFor` step asked. */
+export function emitTourEvent(event: TourEvent) {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent<TourEvent>(TOUR_EVENT, { detail: event }),
+  );
+}
+
+/** Calls `fn` when `event` is emitted. Returns the unsubscribe function. */
+export function onTourEvent(event: TourEvent, fn: () => void) {
+  const handler = (e: Event) => {
+    if ((e as CustomEvent<TourEvent>).detail === event) fn();
+  };
+  window.addEventListener(TOUR_EVENT, handler);
+  return () => window.removeEventListener(TOUR_EVENT, handler);
+}
+
 /** Reserved id for the "take a quick tour?" banner shown to existing users. */
 export const INTRO_OFFER_ID = "intro-offer";
 
@@ -34,6 +55,12 @@ export interface TourStep {
   title: string;
   body: string;
   requires?: Permission[];
+  /**
+   * The step waits for the user to actually do the thing: Next is replaced by
+   * "Skip for now", and the tour moves on when this event is emitted with
+   * `emitTourEvent`.
+   */
+  waitFor?: TourEvent;
   side?: "top" | "right" | "bottom" | "left";
 }
 
@@ -87,6 +114,16 @@ export const TOURS: Record<TourId, TourDefinition> = {
     permission: "DASHBOARD_VIEW",
     label: "Dashboard tour",
     steps: [
+      {
+        id: "dashboard.add-client",
+        target: "dashboard-add-client",
+        title: "Start by adding a client",
+        body: "Clients are the heart of Kindly. Click Add Client and add your first one, along with an event you want to remember for them. We'll carry on once it's saved.",
+        waitFor: "client-created",
+        // The backend creates the client and their event together.
+        requires: ["CLIENT_CREATE", "EVENT_CREATE"],
+        side: "bottom",
+      },
       {
         id: "dashboard.stats",
         target: "dashboard-stats",
